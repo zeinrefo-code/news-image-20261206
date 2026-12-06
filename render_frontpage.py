@@ -112,7 +112,27 @@ def draw_hormuz(draw, x0, y0, x1, y1):
                   (bx + 25, by + 42)], fill=(210, 208, 198))
     draw.rectangle([bx + 80, by - 46, bx + 150, by], fill=(190, 188, 178))
     draw.rectangle([bx + 96, by - 66, bx + 134, by - 46], fill=(160, 158, 148))
-    # searchlight beam from the boat up to the parachute
+    # distant tanker on the horizon, left of centre
+    tx, ty = x0 + 300, horizon
+    draw.rectangle([tx, ty - 26, tx + 190, ty - 4], fill=(14, 20, 32))
+    draw.rectangle([tx + 40, ty - 48, tx + 70, ty - 26], fill=(14, 20, 32))
+    draw.rectangle([tx + 130, ty - 40, tx + 150, ty - 26], fill=(14, 20, 32))
+    draw.line([(tx + 55, ty - 48), (tx + 55, ty - 62)], fill=(14, 20, 32), width=4)
+    # running lights on the tanker
+    draw.ellipse([tx + 8, ty - 20, tx + 14, ty - 14], fill=(240, 80, 60))
+    draw.ellipse([tx + 178, ty - 20, tx + 184, ty - 14], fill=(120, 220, 120))
+    # second jet far away, upper centre, small and faint
+    sx0, sy0 = x0 + 620, y0 + 60
+    faint = (40, 48, 66)
+    draw.polygon([(sx0, sy0 + 8), (sx0 + 90, sy0), (sx0 + 100, sy0 + 6),
+                  (sx0 + 90, sy0 + 12), (sx0 + 20, sy0 + 16)], fill=faint)
+    draw.polygon([(sx0 + 36, sy0 + 5), (sx0 + 58, sy0 - 10), (sx0 + 66, sy0 - 8),
+                  (sx0 + 52, sy0 + 6)], fill=faint)
+    # wave crests catching the moonlight, lower left
+    for wy in (y1 - 90, y1 - 60, y1 - 34):
+        for wx in range(x0 + 60, x0 + 420, 90):
+            draw.arc([wx, wy, wx + 70, wy + 18], start=200, end=340,
+                     fill=(110, 130, 168), width=3)
     draw.polygon([(bx + 115, by - 60), (px - 40, py + 90), (px + 40, py + 90),
                   (bx + 125, by - 60)], fill=(255, 244, 190))
     # searchlight lamp glow

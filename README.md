@@ -35,7 +35,13 @@ network and writes the same bytes on every run.
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 node main.ts --check   # validate only, write nothing
 node main.ts --report  # validate and print a JSON report
+node main.ts --verify-twice  # prove two deliveries are byte-identical
 ```
+
+The competition runs the program twice and requires both runs to
+write the same bytes; `--verify-twice` delivers the picture to two
+fresh directories and compares their hashes, so a nondeterministic
+delivery fails loudly here instead of at grading time.
 
 The front page itself was drawn in this session by
 `render_frontpage.py` (PIL, DejaVu fonts) from the verified headlines

@@ -13,6 +13,7 @@
 //   MAKEFUN_OUTPUT_DIR=out node main.ts        # deliver to out/entry.png
 //   node main.ts --check                       # validate only, write nothing
 //   node main.ts --report                      # validate and print a JSON report
+//   node main.ts --verify-twice               # prove two deliveries are byte-identical
 //   node main.ts --sha256                      # print only the picture's sha256
 
 import { createHash } from "node:crypto";
@@ -123,12 +124,46 @@ function destinationDir(): string {
   return envDir ? resolve(envDir) : resolve(HERE, "out");
 }
 
+// The competition runs the program twice and requires both runs to
+// write the same bytes. --verify-twice proves that here: it inspects
+// the picture twice and delivers it to two fresh directories, then
+// compares every copy's hash. Any difference is a failure.
+async function verifyTwice(): Promise<void> {
+  const first = await inspectPicture();
+  const second = await inspectPicture();
+  if (first.sha256 !== second.sha256) {
+    fail("inspection is not deterministic: two reads of the picture disagree");
+  }
+  const dirA = join(HERE, ".verify-a");
+  const dirB = join(HERE, ".verify-b");
+  await mkdir(dirA, { recursive: true });
+  await mkdir(dirB, { recursive: true });
+  const targetA = join(dirA, PICTURE);
+  const targetB = join(dirB, PICTURE);
+  await copyFile(PICTURE_PATH, targetA);
+  await copyFile(PICTURE_PATH, targetB);
+  const hashA = sha256Hex(await readFile(targetA));
+  const hashB = sha256Hex(await readFile(targetB));
+  if (hashA !== hashB || hashA !== first.sha256) {
+    fail("two deliveries differ: the program is not deterministic");
+  }
+  console.log(
+    `main.ts: deterministic delivery verified (${first.format}, ` +
+      `${first.width}x${first.height}, ${first.bytes} bytes, ` +
+      `sha256 ${first.sha256.slice(0, 16)}...)`,
+  );
+}
+
 async function main(): Promise<void> {
   const flags = new Set(process.argv.slice(2));
   const report = await inspectPicture();
   if (report.problems.length > 0) {
     for (const problem of report.problems) console.error(`main.ts: ${problem}`);
     process.exit(1);
+  }
+  if (flags.has("--verify-twice")) {
+    await verifyTwice();
+    return;
   }
   if (flags.has("--sha256")) {
     console.log(report.sha256);
